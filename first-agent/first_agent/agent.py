@@ -24,8 +24,8 @@ from first_agent.reviewer import review_and_refine_game
 from first_agent.tools import brainstorm_next_steps, get_current_time
 from first_agent.writer import Entert2Writer
 
-SIMILARITY_THRESHOLD = 0.86
-NOVELTY_ATTEMPTS = 4
+SIMILARITY_THRESHOLD = 0.82
+NOVELTY_ATTEMPTS = 6
 DEFAULT_APP_BASE_URL = "https://127.0.0.1:8081"
 
 
@@ -302,7 +302,7 @@ class FirstAgent:
 
     def _generate_with_novelty(self, goal: str, repo_path: str, references):
         best_candidate = None
-        best_similarity = None
+        best_rank = None
         best_match = None
 
         for variant_seed in range(NOVELTY_ATTEMPTS):
@@ -311,20 +311,28 @@ class FirstAgent:
             review = review_and_refine_game(game)
             game = review.game
             similarity, match_name = self._max_similarity(game.engine_name, game.component_code, repo_path, game.request.game_name)
+            candidate_rank = (
+                round(similarity, 4),
+                -review.scorecard.originality,
+                -review.scorecard.average,
+            )
 
-            if best_candidate is None or similarity < best_similarity:
+            if best_candidate is None or candidate_rank < best_rank:
                 best_candidate = (request, game, review)
-                best_similarity = similarity
+                best_rank = candidate_rank
                 best_match = match_name
 
-            if similarity < SIMILARITY_THRESHOLD:
+            if similarity < SIMILARITY_THRESHOLD and review.scorecard.originality >= 6:
                 note = f"closest existing match {match_name} at similarity {similarity:.2f}" if match_name else None
                 return request, game, review, note
 
         request, game, review = best_candidate
         note = None
         if best_match:
-            note = f"kept least-similar variant; closest match {best_match} at similarity {best_similarity:.2f}"
+            note = (
+                f"kept best exploratory variant; closest match {best_match} at similarity {best_rank[0]:.2f} "
+                f"with originality {review.scorecard.originality}/10"
+            )
         return request, game, review, note
 
     def _max_similarity(self, engine_name: str, component_code: str, repo_path: str, game_name: str) -> tuple[float, str | None]:

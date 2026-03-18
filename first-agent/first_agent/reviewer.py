@@ -356,6 +356,11 @@ def _review_checks(game: GeneratedGame) -> list[ReviewCheck]:
                     passed=_has_any(code, ["result", "strength", "nextStep", "autoconsciência", "melhoria"]),
                     details="Self-development components should identify strengths and improvement actions.",
                 ),
+                ReviewCheck(
+                    name="self-development-reflection-loop",
+                    passed=_has_any(code, ["prompts", "currentPrompt", "reflection", "blind", "profile", "awareness"]),
+                    details="Self-development components should include a reflective prompt loop and a recognizable profile framing.",
+                ),
             ]
         )
     if "diagnostic" in engine_parts:
@@ -365,6 +370,11 @@ def _review_checks(game: GeneratedGame) -> list[ReviewCheck]:
                     name="diagnostic-interpretation",
                     passed=_has_any(code, ["diagnosis", "improvement", "strength", "nextStep", "Interpretação"]),
                     details="Diagnostic components should explain the diagnosis and what to improve next.",
+                ),
+                ReviewCheck(
+                    name="diagnostic-practical-payoff",
+                    passed=_has_any(code, ["nextStep", "practical", "acao", "ação", "improvement", "strength"]),
+                    details="Diagnostic components should end with a practical payoff, not only a score label.",
                 ),
             ]
         )
@@ -412,6 +422,17 @@ def _score_from_checks(game: GeneratedGame, checks: list[ReviewCheck]) -> tuple[
     if "variety-mixed-actions" in passed or "variety-phase-rotation" in passed:
         originality += 2
     if "adventure" in engine_parts or "duel" in engine_parts or "physics" in engine_parts or "platform-hub" in engine_parts:
+        originality += 1
+    hybrid_idea_groups = 0
+    if any(token in idea for token in ("assessment", "diagnostic", "self awareness", "profile", "evaluation", "leadership", "communication")):
+        hybrid_idea_groups += 1
+    if any(token in idea for token in ("adventure", "quest", "relic", "temple", "journey", "expedition")):
+        hybrid_idea_groups += 1
+    if any(token in idea for token in ("platform", "hub", "tower", "portal", "door", "building", "timeline")):
+        hybrid_idea_groups += 1
+    if hybrid_idea_groups >= 2:
+        originality += 2
+    if "assessment" in engine_parts and any(part in engine_parts for part in ("platform-hub", "adventure", "streetview-adventure", "variety")):
         originality += 1
     if "pick-one" in engine_parts and len(engine_parts) == 1:
         originality -= 1
@@ -461,6 +482,8 @@ def _score_from_checks(game: GeneratedGame, checks: list[ReviewCheck]) -> tuple[
     utility = 4
     if any(part in engine_parts for part in ("learning", "self-development", "diagnostic", "quiz", "crossword")):
         utility += 2
+    if "assessment" in engine_parts:
+        utility += 1
     if "learning-interpretation" in passed or "self-development-guidance" in passed or "diagnostic-interpretation" in passed:
         utility += 2
     if "objective" in passed:

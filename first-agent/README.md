@@ -180,3 +180,9 @@ With `--write`, the agent will:
 - run `generate -> self-review -> refine -> write`
 - report which existing `entert2` games were used as references
 - print the route to open, like `https://127.0.0.1:8081/#/yourcomponentkey`
+
+Generated routes now also support optional event params by default:
+
+- `/#/yourcomponentkey/:id?/:user?/:sessionId?`
+
+And for task/mission/question-oriented games, the agent now prefers hydrating content from the event document when `id` and `user` are present, falling back to local mock data only when needed.

@@ -18,6 +18,13 @@ ENGINE_IDEAS = {
         "focus habits check in with strengths, blind spots and growth advice",
         "self awareness pulse with reflective prompts and improvement guidance",
         "confidence ladder where each choice builds a practical next move",
+        "self awareness expedition with reflective shrines and an emerging profile at the summit",
+        "blind spot finder with short scenarios, gentle interpretation and one practical next action",
+        "behavior mirror journey that maps your default response style and growth edge",
+        "reflection tower where each answer reveals strengths, tension points and a growth path",
+        "assessment world hub where each door reveals a reflective scenario and a profile grows across the map",
+        "street view reflection hunt where each landmark reveals a question about your behavior style",
+        "adventure assessment journey with shrines, reflective choices and a practical profile at the end",
     ],
     "diagnostic": [
         "leadership radar that finds strengths and hidden improvement areas",
@@ -108,12 +115,40 @@ ENGINE_IDEAS = {
 }
 
 SUGGESTION_FAMILIES = {
+    "self-awareness": [
+        "self awareness expedition with reflective shrines and an emerging profile at the summit",
+        "behavior mirror journey with short questions and a practical growth profile",
+        "blind spot finder with guided prompts and a gentle next step at the end",
+        "self awareness ladder with reflective choices and a strengths versus tensions map",
+        "inner operating style assessment with personal feedback and one practical next action",
+    ],
     "assessment": [
         "self awareness assessment with guided questions and a practical profile at the end",
         "leadership evaluation with short scenarios, score breakdown and coaching advice",
         "teamwork checkup with multiple questions and a final interpretation report",
         "decision style assessment with branching questions and personalized feedback",
         "communication diagnostic with quick answers and a strengths versus gaps summary",
+    ],
+    "assessment-adventure": [
+        "adventure assessment journey with reflective shrines and a practical profile at the summit",
+        "temple self awareness expedition where each path reveals a behavior pattern",
+        "relic journey assessment with branching prompts, blind spots and next actions",
+        "reflection quest with shrine choices and a strengths versus tensions map",
+        "expedition of insight where each checkpoint reveals a piece of your profile",
+    ],
+    "assessment-platform-hub": [
+        "assessment world hub with unlockable doors and an emerging profile across the map",
+        "platform self awareness hub where each house reveals a short reflective scenario",
+        "mission district assessment hub with gated buildings and a side growth timeline",
+        "task world reflection hub where each door adds to a practical behavior profile",
+        "tower assessment hub with unlockable rooms and a personal pattern readout",
+    ],
+    "assessment-streetview": [
+        "street view reflection hunt with landmarks, behavioral clues and an emerging profile",
+        "panorama self awareness journey where each hotspot reveals a reflective prompt",
+        "landmark assessment expedition with visual clues and a practical personal map",
+        "street view behavior mirror with hidden points, short scenarios and growth advice",
+        "location clue assessment where each discovery reveals a strength or blind spot",
     ],
     "adventure": [
         "temple relic expedition with risky paths and fading energy",
@@ -157,7 +192,7 @@ EXPERIENCE_CATEGORIES = {
 
 ENGINE_KEYWORDS = {
     "learning": {"learn", "learning", "teach", "training", "skill", "lesson", "practice"},
-    "self-development": {"self", "growth", "reflection", "confidence", "habit", "improve", "awareness"},
+    "self-development": {"self", "growth", "reflection", "confidence", "habit", "improve", "awareness", "blind", "profile", "mirror"},
     "diagnostic": {"diagnostic", "assessment", "diagnose", "strength", "weakness", "improvement", "better"},
     "pick-one": {"door", "pick", "choice", "treasure", "card", "mystery"},
     "reaction": {"reaction", "tap", "timing", "signal", "fast"},
@@ -216,8 +251,11 @@ REJECTED_ENGINE_PENALTY = 6
 
 
 def infer_category_from_engine(engine_name: str) -> str:
+    engine_parts = set(engine_name.split("+"))
+    if "assessment" in engine_parts or "self-development" in engine_parts or "diagnostic" in engine_parts:
+        return "self-development"
     for category, engines in EXPERIENCE_CATEGORIES.items():
-        if engine_name in engines:
+        if engine_name in engines or any(part in engines for part in engine_parts):
             return category
     return "event"
 

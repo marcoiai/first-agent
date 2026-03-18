@@ -127,6 +127,7 @@ def build_system_prompt() -> str:
 
 
 def build_user_prompt(request: GameGenerationRequest, references: list[GameReference] | None = None) -> str:
+    lowered_idea = request.idea.lower()
     reference_lines = ""
     if references:
         reference_lines = "\nReferences from entert2:\n" + "\n".join(
@@ -151,9 +152,69 @@ def build_user_prompt(request: GameGenerationRequest, references: list[GameRefer
             "Lean toward JSON-like level configuration and door-to-task navigation instead of a generic card or board layout."
         )
     vertical_platform_hint = ""
-    if any(token in request.idea.lower() for token in ("vertical", "tower", "climb", "ledge", "stacked blocks", "upper blocks")):
+    if any(token in lowered_idea for token in ("vertical", "tower", "climb", "ledge", "stacked blocks", "upper blocks")):
         vertical_platform_hint = (
             "\nThis platform hub should lean vertical: reachable block stacks, ladders of platforms, and some buildings placed on higher ledges that are still achievable by jumping."
+        )
+    self_awareness_hint = ""
+    if any(
+        token in lowered_idea
+        for token in (
+            "self awareness",
+            "self-awareness",
+            "reflection",
+            "blind spot",
+            "blind spots",
+            "behavior",
+            "mirror",
+            "growth edge",
+            "autoconsciencia",
+        )
+    ):
+        self_awareness_hint = (
+            "\nThis concept should feel reflective and useful, not clinical or generic. "
+            "Prefer a few thoughtful prompts, a recognizable profile or pattern summary, a visible strength, a tension or blind spot, "
+            "and one practical next step the player can actually try."
+        )
+    hybrid_hint = ""
+    hybrid_groups = 0
+    if any(token in lowered_idea for token in ("assessment", "diagnostic", "self awareness", "leadership", "communication", "profile", "evaluation")):
+        hybrid_groups += 1
+    if any(token in lowered_idea for token in ("adventure", "quest", "relic", "temple", "journey", "expedition")):
+        hybrid_groups += 1
+    if any(token in lowered_idea for token in ("platform", "hub", "tower", "door", "building", "portal", "task world")):
+        hybrid_groups += 1
+    if any(token in lowered_idea for token in ("event", "arena", "showtime", "stage", "timeline", "audience")):
+        hybrid_groups += 1
+    if hybrid_groups >= 2:
+        hybrid_hint = (
+            "\nThis idea is intentionally hybrid. Do not collapse it into the safest single-template version. "
+            "Preserve at least two layers of the concept, such as world navigation plus assessment payoff, or adventure staging plus evaluative interpretation."
+        )
+    server_task_hint = ""
+    if any(
+        token in lowered_idea
+        for token in (
+            "task",
+            "tasks",
+            "mission",
+            "missions",
+            "question",
+            "questions",
+            "assessment",
+            "diagnostic",
+            "quiz",
+            "event",
+            "hub",
+            "tower",
+            "platform",
+        )
+    ):
+        server_task_hint = (
+            "\nAlways consider event content from the server. "
+            "If route params id/user are present, prefer hydrating tasks, questions, or missions from "
+            "users/:user/e/:id before falling back to local mock data. "
+            "Generated routes should support optional id/user/sessionId params."
         )
     return (
         f"Game idea: {request.idea}\n"
@@ -168,12 +229,52 @@ def build_user_prompt(request: GameGenerationRequest, references: list[GameRefer
         f"{streetview_hint}"
         f"{platform_hint}"
         f"{vertical_platform_hint}"
+        f"{self_awareness_hint}"
+        f"{hybrid_hint}"
+        f"{server_task_hint}"
         f"{reference_lines}"
     )
 
 
 def _select_template(request: GameGenerationRequest, references: list[GameReference] | None = None) -> str:
     idea = request.idea.lower()
+    has_assessment_layer = any(
+        token in idea
+        for token in (
+            "diagnostic",
+            "assessment",
+            "self awareness",
+            "leadership",
+            "communication",
+            "profile",
+            "evaluation",
+            "checkup",
+        )
+    )
+    has_adventure_layer = any(
+        token in idea
+        for token in ("adventure", "quest", "explore", "journey", "relic", "temple", "expedition")
+    )
+    has_platform_layer = any(
+        token in idea
+        for token in ("platform", "portal", "doors", "hub", "task hub", "task world", "task map", "tower", "building")
+    )
+    has_streetview_layer = any(
+        token in idea
+        for token in ("streetview", "street view", "panorama", "landmark", "location clue", "guess the place")
+    )
+    has_event_layer = any(
+        token in idea
+        for token in ("event", "arena", "showtime", "stage", "timeline", "audience", "festival", "control room")
+    )
+    if has_assessment_layer and has_platform_layer:
+        return "platform-hub+assessment"
+    if has_assessment_layer and has_streetview_layer:
+        return "streetview-adventure+assessment"
+    if has_assessment_layer and has_adventure_layer:
+        return "adventure+assessment"
+    if has_assessment_layer and has_event_layer:
+        return "variety+assessment"
     if (
         "diagnostic" in idea
         or "assessment" in idea
@@ -341,6 +442,14 @@ def _select_layout_profile(
 
 def _build_component_code(request: GameGenerationRequest, references: list[GameReference] | None = None) -> str:
     template_name = _select_template(request, references=references)
+    if template_name == "platform-hub+assessment":
+        return _build_platform_hub_assessment_component(request)
+    if template_name == "adventure+assessment":
+        return _build_adventure_assessment_component(request)
+    if template_name == "streetview-adventure+assessment":
+        return _build_streetview_assessment_component(request)
+    if template_name == "variety+assessment":
+        return _build_variety_assessment_component(request)
     if template_name == "learning":
         return _build_learning_component(request)
     if template_name == "self-development":
@@ -378,6 +487,71 @@ def _build_component_code(request: GameGenerationRequest, references: list[GameR
     if template_name == "pattern":
         return _build_pattern_component(request)
     return _build_pick_one_component(request)
+
+
+def _build_adventure_assessment_component(request: GameGenerationRequest) -> str:
+    return (
+        _build_adventure_quiz_component(request)
+        .replace("Generated game", "Adventure assessment")
+        .replace(
+            "Avance pela aventura respondendo perguntas para abrir os proximos caminhos.",
+            "Avance pela jornada respondendo prompts reflexivos para revelar um perfil emergente."
+        )
+        .replace("Acertos rendem progresso e reliquias.", "Boas respostas rendem progresso e novos insights.")
+        .replace("Erros custam energia.", "Respostas frágeis custam energia e atrasam a leitura do perfil.")
+        .replace("Encontre 3 reliquias antes de ficar sem energia.", "Revele 3 insights antes de ficar sem energia.")
+        .replace("Reliquias", "Insights")
+        .replace("A primeira pergunta da aventura esta pronta.", "A primeira leitura da jornada esta pronta.")
+        .replace("Caminho liberado. Voce ganhou uma reliquia.", "Caminho liberado. Voce revelou um insight.")
+        .replace("Nova cena desbloqueada.", "Nova cena reflexiva desbloqueada.")
+    )
+
+
+def _build_streetview_assessment_component(request: GameGenerationRequest) -> str:
+    return (
+        _build_streetview_adventure_component(request)
+        .replace("StreetView adventure", "StreetView assessment")
+        .replace(
+            "Navegue pela cena, leia a pista e encontre a relíquia escondida no ambiente.",
+            "Navegue pela cena, leia a pista reflexiva e revele um insight escondido no ambiente."
+        )
+        .replace("Encontre 3 relíquias antes de errar 3 vezes.", "Encontre 3 insights antes de errar 3 vezes.")
+        .replace("Pista ativa", "Pergunta ativa")
+        .replace("Objetivo", "Objetivo reflexivo")
+        .replace("Última descoberta", "Último insight")
+        .replace("Acerte para avançar e acumular relíquias.", "Acerte para avançar e acumular insights.")
+        .replace("Exploração ativa", "Leitura ativa")
+    )
+
+
+def _build_platform_hub_assessment_component(request: GameGenerationRequest) -> str:
+    return (
+        _build_platform_hub_component(request)
+        .replace("Phaser task hub", "Assessment task hub")
+        .replace(
+            "Um hub side-scroller em Phaser com casas, portas, chaves e moedas abrindo tasks reais.",
+            "Um hub side-scroller em Phaser onde cada porta revela uma pergunta reflexiva e ajuda a montar um perfil emergente."
+        )
+        .replace("Conclua as {{ tasks.length }} tasks antes de atingir 3 perdas.", "Conclua as {{ tasks.length }} estacoes e revele seu perfil antes de atingir 3 perdas.")
+        .replace("Atravesse as fases, abra as portas e conclua as {{ tasks.length }} tasks do hub.", "Atravesse as fases, abra as portas e colete leituras sobre seu estilo ao longo do hub.")
+        .replace("Timeline das portas", "Timeline de insights")
+        .replace("Progresso geral", "Progresso de leitura")
+        .replace("Mapa carregado. Use Phaser para chegar ate a porta certa.", "Mapa carregado. Use Phaser para chegar ate a porta certa e revelar o proximo insight.")
+    )
+
+
+def _build_variety_assessment_component(request: GameGenerationRequest) -> str:
+    return (
+        _build_variety_component(request)
+        .replace("Generated game", "Assessment gauntlet")
+        .replace(
+            "Um gauntlet com fases diferentes: escolha, quiz, memoria e reflexo.",
+            "Um gauntlet de autoavaliação com fases diferentes: escolha, quiz, memoria e reflexo."
+        )
+        .replace("Como jogar", "Como funciona")
+        .replace("Erros custam vidas.", "Erros custam vidas e enfraquecem a leitura final.")
+        .replace("Fase atual", "Fase de leitura")
+    )
 
 
 def _is_vertical_platform_hub_idea(request: GameGenerationRequest) -> bool:
@@ -6807,6 +6981,9 @@ export default {
             "Um hub side-scroller em Phaser com casas, portas, chaves e moedas abrindo tasks reais.",
             "Um hub vertical em Phaser com blocos alcancaveis, ledges e predios em alguns patamares abrindo tasks reais."
         ).replace(
+            "const ELEVATED_PLATFORM_Y = 378\nconst MID_PLATFORM_Y = 336\nconst HIGH_PLATFORM_Y = 252\nconst ELEVATED_DOOR_Y = 378\n",
+            ""
+        ).replace(
             "Ande pelo mapa como no Platform original.",
             "Suba pelos blocos e patamares como numa torre de tasks."
         ).replace(
@@ -7652,7 +7829,10 @@ def generate_game(request: GameGenerationRequest, references: list[GameReference
         f"                component: '{request.component_key}',\n"
         f"                description: '{request.idea}'\n"
         "            },",
-        route_entry=f"  {{ path: '/{request.component_key}', component: {request.game_name}Screen, isAuthenticated: false }},",
+        route_entry=(
+            f"  {{ path: '/{request.component_key}/:id?/:user?/:sessionId?', "
+            f"component: {request.game_name}Screen, isAuthenticated: false }},"
+        ),
         screen_render=f"\n            <{tag_name} v-if=\"active == '{request.component_key}'\"></{tag_name}>",
         screen_component=f"        '{request.game_name}':   () => import('../{request.game_name}'),",
         client_render=f"\n        <{tag_name} v-if=\"active == '{request.component_key}'\"></{tag_name}>",
