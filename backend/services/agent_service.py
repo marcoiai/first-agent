@@ -7,9 +7,10 @@ from repositories import ListingRepository
 from schemas import (
     ListingDecisionRequest,
     ListingDecisionResponse,
+    PricingRecommendation,
     PricingRecommendationRequest,
 )
-from services.openai_service import get_openai_client
+from services.openai_service import generate_text, get_openai_client
 from services.pricing_service import PricingService
 
 
@@ -22,14 +23,17 @@ class AgentService:
         self,
         payload: ListingDecisionRequest,
         session: Session | None = None,
+        precomputed_pricing: PricingRecommendation | None = None,
     ) -> ListingDecisionResponse:
         repository = ListingRepository(session) if session is not None else None
         snapshot = repository.create_snapshot(payload.listing) if repository is not None else None
-        pricing = await self.pricing_service.recommend_price(
-            PricingRecommendationRequest(listing=payload.listing),
-            session=session,
-            listing_snapshot_id=snapshot.id if snapshot is not None else None,
-        )
+        pricing = precomputed_pricing
+        if pricing is None:
+            pricing = await self.pricing_service.recommend_price(
+                PricingRecommendationRequest(listing=payload.listing),
+                session=session,
+                listing_snapshot_id=snapshot.id if snapshot is not None else None,
+            )
         client = get_openai_client()
         if client is None:
             response = self._fallback_response(payload, pricing)
@@ -40,9 +44,8 @@ class AgentService:
 
         prompt = self.prompt_path.read_text(encoding="utf-8")
         settings = get_settings()
-        response = await client.responses.create(
-            model=settings.openai_model,
-            input=[
+        text = await generate_text(
+            [
                 {
                     "role": "system",
                     "content": prompt,
@@ -56,8 +59,8 @@ class AgentService:
                     ),
                 },
             ],
+            model=settings.openai_model,
         )
-        text = response.output_text
         result = ListingDecisionResponse(
             summary=text.strip(),
             actions=[

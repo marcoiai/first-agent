@@ -1,0 +1,10 @@
+backend/venv/
+workers/pricing_worker/target/
+**/__pycache__/
+*.pyc
+*.db
+.env
+backend/.mercadolivre_pkce.json
+backend/.marketplace_listing_learning.json
+.market_agent_feedback.json
+.market_agent_last_run.json

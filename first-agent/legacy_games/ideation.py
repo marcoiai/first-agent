@@ -1,9 +1,9 @@
 import random
 from pathlib import Path
 
-from first_agent.config import get_settings
-from first_agent.feedback_store import FeedbackStore
-from first_agent.game_generator import build_generation_request
+from market_agent.config import get_settings
+from market_agent.feedback_store import FeedbackStore
+from legacy_games.game_generator import build_generation_request
 
 
 ENGINE_IDEAS = {

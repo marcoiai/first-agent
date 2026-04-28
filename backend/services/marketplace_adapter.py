@@ -28,3 +28,38 @@ class MarketplaceAdapter(ABC):
         payload: ListingWorkflowRequest,
     ) -> ListingContext:
         raise NotImplementedError
+
+    async def update_price(self, listing_id: str, new_price: float) -> dict[str, Any]:
+        raise NotImplementedError(
+            f"{self.marketplace_name} price updates are not implemented yet."
+        )
+
+    async def update_listing_copy(
+        self,
+        listing_id: str,
+        title: str,
+        description: str,
+    ) -> dict[str, Any]:
+        raise NotImplementedError(
+            f"{self.marketplace_name} listing copy updates are not implemented yet."
+        )
+
+    async def reply_to_buyer(self, listing_id: str, reply: str) -> dict[str, Any]:
+        raise NotImplementedError(
+            f"{self.marketplace_name} buyer reply actions are not implemented yet."
+        )
+
+    async def validate_listing(self, item_payload: dict[str, Any]) -> dict[str, Any]:
+        raise NotImplementedError(
+            f"{self.marketplace_name} listing validation is not implemented yet."
+        )
+
+    async def create_listing(
+        self,
+        item_payload: dict[str, Any],
+        description_plain_text: str | None = None,
+        validate_before_publish: bool = True,
+    ) -> dict[str, Any]:
+        raise NotImplementedError(
+            f"{self.marketplace_name} listing creation is not implemented yet."
+        )

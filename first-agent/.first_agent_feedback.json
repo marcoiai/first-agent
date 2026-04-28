@@ -42,9 +42,13 @@
     },
     "variety": {
       "approved": 0,
-      "rejected": 2
+      "rejected": 3
     },
     "platform-hub": {
+      "approved": 1,
+      "rejected": 0
+    },
+    "diagnostic": {
       "approved": 1,
       "rejected": 0
     }
@@ -230,6 +234,38 @@
         "visual": 7,
         "theme_fit": 10,
         "utility": 6
+      }
+    },
+    {
+      "game_name": "MultiStageArenaDifferentMechanicEveryEventWide",
+      "idea": "multi stage arena with a different mechanic every round and event-wide score race",
+      "engine_name": "variety",
+      "outcome": "rejected",
+      "review_average": 8.5,
+      "review_recommendation": "approved",
+      "review_scores": {
+        "clarity": 10,
+        "interactivity": 9,
+        "originality": 8,
+        "visual": 8,
+        "theme_fit": 10,
+        "utility": 6
+      }
+    },
+    {
+      "game_name": "SelfAwarenessAssessmentGuidedQuestionsPracticalProfileAt",
+      "idea": "self awareness assessment with guided questions and a practical profile at the end",
+      "engine_name": "diagnostic",
+      "outcome": "approved",
+      "review_average": 6.3,
+      "review_recommendation": "regenerate",
+      "review_scores": {
+        "clarity": 5,
+        "interactivity": 6,
+        "originality": 3,
+        "visual": 7,
+        "theme_fit": 10,
+        "utility": 7
       }
     }
   ]

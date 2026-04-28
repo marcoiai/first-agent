@@ -8,3 +8,4 @@ httpx
 python-dotenv
 alembic
 openai
+python-multipart

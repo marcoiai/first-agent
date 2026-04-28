@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketplace Agent Admin</title>
+    <link rel="stylesheet" href="/admin/static/styles.css" />
+  </head>
+  <body>
+    <div class="pageShell">
+      <aside class="sideRail">
+        <div class="sideRailBrand">
+          <div class="brandEyebrow">Web Admin</div>
+          <div class="brandTitle">Marketplace Agent</div>
+        </div>
+        <nav class="sideRailNav">
+          <a href="#home" data-page="home" class="navActive" aria-current="page">Home</a>
+          <a href="#agents" data-page="agents">Agents</a>
+          <a href="#snapshots" data-page="snapshots">Snapshots</a>
+          <a href="#pricing" data-page="pricing">Pricing</a>
+          <a href="#evaluations" data-page="evaluations">Evaluations</a>
+          <a href="#buyer-replies" data-page="buyer-replies">Buyer Replies</a>
+          <a href="#results" data-page="results">Results</a>
+        </nav>
+        <div class="sideRailHint">
+          Home is for running workflows. The other pages are for reviewing stored records.
+        </div>
+      </aside>
+
+      <main class="mainStage">
+        <section class="adminPage adminPageActive" data-page="home" id="home">
+          <header class="heroCard">
+            <div>
+              <div class="heroEyebrow">Operations Console</div>
+              <h1>Run the agent from the browser</h1>
+              <p>
+                Home keeps the forms together. The sidebar pages are focused tables for the records
+                those runs create.
+              </p>
+            </div>
+            <div class="heroActions">
+              <button type="button" class="primaryButton" data-action="quick-autonomy">
+                Quick Autonomy
+              </button>
+              <button type="button" class="secondaryButton" id="loadDemoButton">Load Demo Data</button>
+              <button type="button" class="secondaryButton" id="refreshHealthButton">Refresh Health</button>
+            </div>
+          </header>
+
+          <section class="statusGrid" aria-label="Backend status">
+            <article class="statusCard">
+              <div class="statusLabel">API Status</div>
+              <div class="statusValue" id="healthStatusValue">Checking...</div>
+              <div class="statusSubtle" id="healthStatusNote">Waiting for backend response.</div>
+            </article>
+            <article class="statusCard">
+              <div class="statusLabel">Database</div>
+              <div class="statusValue" id="databaseStatusValue">Unknown</div>
+              <div class="statusSubtle" id="databaseStatusNote">No health check yet.</div>
+            </article>
+            <article class="statusCard">
+              <div class="statusLabel">LLM API</div>
+              <div class="statusValue" id="openAiStatusValue">Unknown</div>
+              <div class="statusSubtle" id="openAiStatusNote">No health check yet.</div>
+            </article>
+            <article class="statusCard">
+              <div class="statusLabel">Learning</div>
+              <div class="statusValue" id="learningStatusValue">Unknown</div>
+              <div class="statusSubtle" id="learningStatusNote">No learning status yet.</div>
+            </article>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Mercado Livre</div>
+                <h2>Connect the real marketplace account</h2>
+              </div>
+              <div class="panelHint">
+                Use OAuth once here, then marketplace listing fetch and seller sync can run with
+                your real account.
+              </div>
+            </div>
+            <div class="recordToolbar">
+              <div class="recordMeta" id="meliAuthMeta">Checking Mercado Livre connection...</div>
+              <div class="heroActions">
+                <button type="button" class="secondaryButton" id="connectMeliButton">
+                  Connect Mercado Livre
+                </button>
+                <button type="button" class="ghostButton" id="refreshMeliAuthButton">
+                  Refresh Status
+                </button>
+              </div>
+            </div>
+            <div class="recordMeta" id="meliRedirectMeta">Redirect URI: checking...</div>
+            <div class="statusGrid compactStatusGrid">
+              <article class="statusCard">
+                <div class="statusLabel">Connection</div>
+                <div class="statusValue" id="meliConnectionValue">Unknown</div>
+                <div class="statusSubtle" id="meliConnectionNote">Waiting for auth status.</div>
+              </article>
+              <article class="statusCard">
+                <div class="statusLabel">Account</div>
+                <div class="statusValue" id="meliAccountValue">Unknown</div>
+                <div class="statusSubtle" id="meliAccountNote">No Mercado Livre account connected yet.</div>
+              </article>
+              <article class="statusCard">
+                <div class="statusLabel">Tokens</div>
+                <div class="statusValue" id="meliTokenValue">Unknown</div>
+                <div class="statusSubtle" id="meliTokenNote">No token status yet.</div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Shopee</div>
+                <h2>Configure seller API credentials</h2>
+              </div>
+              <div class="panelHint">
+                This panel checks whether the backend has the Shopee partner credentials, shop id,
+                redirect URI, and tokens loaded from <code>backend/.env</code>. Live Shopee OAuth
+                and publish calls are not wired yet.
+              </div>
+            </div>
+            <div class="recordToolbar">
+              <div class="recordMeta" id="shopeeAuthMeta">Checking Shopee seller API configuration...</div>
+              <div class="heroActions">
+                <button type="button" class="ghostButton" id="refreshShopeeAuthButton">
+                  Refresh Status
+                </button>
+              </div>
+            </div>
+            <div class="recordMeta" id="shopeeRedirectMeta">Redirect URI: checking...</div>
+            <div class="statusGrid compactStatusGrid">
+              <article class="statusCard">
+                <div class="statusLabel">Partner Config</div>
+                <div class="statusValue" id="shopeeConnectionValue">Unknown</div>
+                <div class="statusSubtle" id="shopeeConnectionNote">Waiting for Shopee config status.</div>
+              </article>
+              <article class="statusCard">
+                <div class="statusLabel">Shop</div>
+                <div class="statusValue" id="shopeeAccountValue">Unknown</div>
+                <div class="statusSubtle" id="shopeeAccountNote">No Shopee shop is configured yet.</div>
+              </article>
+              <article class="statusCard">
+                <div class="statusLabel">Tokens</div>
+                <div class="statusValue" id="shopeeTokenValue">Unknown</div>
+                <div class="statusSubtle" id="shopeeTokenNote">No Shopee token status yet.</div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Autonomous Ops</div>
+                <h2>Run the full competitor, pricing, reply, copy, and testing loop</h2>
+              </div>
+              <div class="panelHint">
+                Use either a direct listing payload or marketplace plus listing id.
+              </div>
+            </div>
+
+            <div class="quickOpsCard">
+              <div class="quickOpsIntro">
+                <div class="panelEyebrow">Quick Mode</div>
+                <h3>One clean run</h3>
+                <p>
+                  Put in just the basics and launch. The agent quietly keeps the smart defaults
+                  behind the scenes until you decide to open the advanced panel.
+                </p>
+                <div class="quickChipRow">
+                  <span class="quickChip">Suggest mode</span>
+                  <span class="quickChip">10% min margin</span>
+                  <span class="quickChip">8% max price move</span>
+                  <span class="quickChip">Helpful tone</span>
+                </div>
+              </div>
+
+              <form id="quickAutonomyForm" class="quickFormGrid">
+                <label class="quickField quickFieldTitle">
+                  <span>Title</span>
+                  <input name="title" placeholder="Mouse Gamer USB" />
+                </label>
+                <label class="quickField">
+                  <span>Marketplace</span>
+                  <input name="marketplace" value="manual" />
+                </label>
+                <label class="quickField">
+                  <span>Listing ID</span>
+                  <input name="listing_id" placeholder="Optional for marketplace-backed runs" />
+                </label>
+                <label class="quickField">
+                  <span>Category</span>
+                  <input name="category" placeholder="general" />
+                </label>
+                <label class="quickField">
+                  <span>Price</span>
+                  <input name="price" type="number" step="0.01" placeholder="129.90" />
+                </label>
+                <label class="quickField">
+                  <span>Cost</span>
+                  <input name="cost" type="number" step="0.01" placeholder="70" />
+                </label>
+                <label class="quickField">
+                  <span>Stock</span>
+                  <input name="available_stock" type="number" step="1" placeholder="12" />
+                </label>
+              </form>
+
+              <div class="actionBar quickActionBar">
+                <div class="quickActionCopy">
+                  Leave <strong>Listing ID</strong> empty for a direct run, or fill it to let the
+                  adapter fetch the item context.
+                </div>
+                <button type="button" class="primaryButton" data-action="quick-autonomy">
+                  Run Quick Autonomy
+                </button>
+              </div>
+            </div>
+
+            <details class="advancedDetails">
+              <summary>Advanced options</summary>
+
+              <form id="autonomyForm" class="formGrid">
+                <label>
+                  <span>Policy Mode</span>
+                  <select name="policy_mode">
+                    <option value="observe">observe</option>
+                    <option value="suggest" selected>suggest</option>
+                    <option value="auto">auto</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Marketplace</span>
+                  <input name="marketplace" value="manual" />
+                </label>
+                <label>
+                  <span>Listing ID</span>
+                  <input name="listing_id" placeholder="Optional if using direct listing fields" />
+                </label>
+                <label class="fieldSpan2">
+                  <span>Title</span>
+                  <input name="title" placeholder="Mouse Gamer USB" />
+                </label>
+                <label>
+                  <span>Category</span>
+                  <input name="category" placeholder="perifericos" />
+                </label>
+                <label>
+                  <span>Price</span>
+                  <input name="price" type="number" step="0.01" placeholder="129.90" />
+                </label>
+                <label>
+                  <span>Cost</span>
+                  <input name="cost" type="number" step="0.01" placeholder="70" />
+                </label>
+                <label>
+                  <span>Available Stock</span>
+                  <input name="available_stock" type="number" step="1" placeholder="12" />
+                </label>
+                <label>
+                  <span>Views Last 7d</span>
+                  <input name="views_last_7d" type="number" step="1" value="0" />
+                </label>
+                <label>
+                  <span>Sales Last 30d</span>
+                  <input name="sales_last_30d" type="number" step="1" value="0" />
+                </label>
+                <label>
+                  <span>Conversion Rate</span>
+                  <input name="conversion_rate" type="number" step="0.001" value="0" />
+                </label>
+                <label class="fieldSpan2">
+                  <span>Business Goal</span>
+                  <input name="business_goal" value="maximize_profit_and_engagement" />
+                </label>
+                <label class="fieldSpan2">
+                  <span>Competitor Prices</span>
+                  <textarea name="competitor_prices" placeholder="119.9&#10;124.9"></textarea>
+                </label>
+                <label class="fieldSpan2">
+                  <span>Attributes</span>
+                  <textarea name="attributes" placeholder="brand=LogiTech&#10;color=black"></textarea>
+                </label>
+                <label class="fieldSpan2">
+                  <span>Buyer Question</span>
+                  <textarea name="buyer_question" placeholder="Optional, used for response automation"></textarea>
+                </label>
+                <label>
+                  <span>Reply Tone</span>
+                  <input name="tone" value="helpful" />
+                </label>
+                <label>
+                  <span>Min Margin %</span>
+                  <input name="min_margin_percent" type="number" step="0.1" value="10" />
+                </label>
+                <label>
+                  <span>Target Position</span>
+                  <input name="target_position" value="competitive" />
+                </label>
+                <label>
+                  <span>Max Price Change %</span>
+                  <input name="max_price_change_percent" type="number" step="0.1" value="8" />
+                </label>
+              </form>
+
+              <div class="actionBar">
+                <button type="button" class="primaryButton" data-action="autonomy-run">
+                  Run Autonomous Ops
+                </button>
+              </div>
+            </details>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Manual Listing</div>
+                <h2>Pricing, strategy, direct workflow, and buyer reply</h2>
+              </div>
+              <div class="panelHint">Use this when you already know the listing details.</div>
+            </div>
+
+            <form id="manualListingForm" class="formGrid">
+              <label>
+                <span>Marketplace</span>
+                <input name="marketplace" value="manual" />
+              </label>
+              <label>
+                <span>Listing ID</span>
+                <input name="listing_id" placeholder="Optional" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Title</span>
+                <input name="title" placeholder="Mouse Gamer USB" />
+              </label>
+              <label>
+                <span>Category</span>
+                <input name="category" placeholder="perifericos" />
+              </label>
+              <label>
+                <span>Price</span>
+                <input name="price" type="number" step="0.01" placeholder="129.90" />
+              </label>
+              <label>
+                <span>Cost</span>
+                <input name="cost" type="number" step="0.01" placeholder="70" />
+              </label>
+              <label>
+                <span>Available Stock</span>
+                <input name="available_stock" type="number" step="1" placeholder="12" />
+              </label>
+              <label>
+                <span>Views Last 7d</span>
+                <input name="views_last_7d" type="number" step="1" value="0" />
+              </label>
+              <label>
+                <span>Sales Last 30d</span>
+                <input name="sales_last_30d" type="number" step="1" value="0" />
+              </label>
+              <label>
+                <span>Conversion Rate</span>
+                <input name="conversion_rate" type="number" step="0.001" value="0" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Business Goal</span>
+                <input name="business_goal" value="maximize_profit_and_engagement" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Competitor Prices</span>
+                <textarea name="competitor_prices" placeholder="One price per line or comma-separated"></textarea>
+              </label>
+              <label class="fieldSpan2">
+                <span>Attributes</span>
+                <textarea name="attributes" placeholder="brand=LogiTech&#10;color=black"></textarea>
+              </label>
+              <label class="fieldSpan2">
+                <span>Buyer Question</span>
+                <textarea name="buyer_question" placeholder="Used only for buyer reply"></textarea>
+              </label>
+              <label>
+                <span>Reply Tone</span>
+                <input name="tone" value="helpful" />
+              </label>
+              <label>
+                <span>Min Margin %</span>
+                <input name="min_margin_percent" type="number" step="0.1" value="10" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Target Position</span>
+                <input name="target_position" value="competitive" />
+              </label>
+            </form>
+
+            <div class="actionBar">
+              <button type="button" class="primaryButton" data-action="pricing-recommendation">
+                Recommend Price
+              </button>
+              <button type="button" class="secondaryButton" data-action="agent-evaluation">
+                Agent Strategy
+              </button>
+              <button type="button" class="secondaryButton" data-action="direct-workflow">
+                Run Direct Workflow
+              </button>
+              <button type="button" class="secondaryButton" data-action="buyer-reply">
+                Draft Buyer Reply
+              </button>
+            </div>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Marketplace Listing</div>
+                <h2>Evaluate a real adapter-backed listing</h2>
+              </div>
+              <div class="panelHint">Use this panel for read-only adapter evaluation. Set Marketplace to shopee here if you want to inspect a Shopee public product URL through the Shopee adapter.</div>
+            </div>
+
+            <form id="marketplaceListingForm" class="formGrid">
+              <label>
+                <span>Adapter Marketplace</span>
+                <select name="marketplace">
+                  <option value="mercadolivre" selected>mercadolivre</option>
+                  <option value="shopee">shopee</option>
+                  <option value="fake">fake</option>
+                </select>
+              </label>
+              <label>
+                <span>Listing ID</span>
+                <input name="listing_id" placeholder="MLB123456789 or https://shopee.com.br/product/123/456" />
+              </label>
+              <label>
+                <span>Cost</span>
+                <input name="cost" type="number" step="0.01" placeholder="70" />
+              </label>
+              <label>
+                <span>Views Last 7d</span>
+                <input name="views_last_7d" type="number" step="1" value="0" />
+              </label>
+              <label>
+                <span>Sales Last 30d</span>
+                <input name="sales_last_30d" type="number" step="1" value="0" />
+              </label>
+              <label>
+                <span>Conversion Rate</span>
+                <input name="conversion_rate" type="number" step="0.001" value="0" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Business Goal</span>
+                <input name="business_goal" value="maximize_profit_and_engagement" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Competitor Prices</span>
+                <textarea name="competitor_prices" placeholder="189.9&#10;194.9"></textarea>
+              </label>
+            </form>
+
+            <div class="actionBar">
+              <button type="button" class="primaryButton" data-action="marketplace-workflow">
+                Evaluate Marketplace Listing
+              </button>
+            </div>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Marketplace Publish</div>
+                <h2>Validate and publish a new marketplace listing</h2>
+              </div>
+              <div class="panelHint" id="marketplacePublishHint">
+                Choose the target marketplace here. If you paste a Shopee URL into Source Product URL, the app imports Shopee as the source and builds a draft for the selected target. End-to-end validate/save publishing is currently implemented only for Mercado Livre, and unsupported targets will stop early with a clear message.
+              </div>
+            </div>
+
+            <form id="marketplacePublishForm" class="formGrid">
+              <label>
+                <span>Target Marketplace</span>
+                <select name="marketplace">
+                  <option value="mercadolivre" selected>mercadolivre</option>
+                  <option value="shopee">shopee</option>
+                </select>
+              </label>
+              <label class="checkboxField">
+                <span>Preflight Validation</span>
+                <input name="validate_before_publish" type="checkbox" checked />
+              </label>
+              <label class="fieldSpan2">
+                <span>Product Idea / Search Term</span>
+                <input
+                  name="product_idea"
+                  placeholder="mouse wireless"
+                />
+              </label>
+              <label>
+                <span>Price Research Marketplace</span>
+                <input
+                  name="price_research_marketplace"
+                  value="aliexpress"
+                  placeholder="aliexpress"
+                />
+              </label>
+              <label class="fieldSpan2">
+                <span>Price Research Search URL</span>
+                <input
+                  name="price_research_url"
+                  placeholder="Optional. Leave blank to build a search URL automatically."
+                />
+              </label>
+              <label class="fieldSpan2">
+                <span>Source Product URL</span>
+                <input
+                  name="source_url"
+                  placeholder="Shopee/AliExpress/Amazon source URL. Example: https://shopee.com.br/product/123/456"
+                />
+              </label>
+              <label class="fieldSpan2">
+                <span>Item Payload JSON</span>
+                <textarea
+                  name="item_payload"
+                  placeholder='{"title":"Mouse Gamer RGB 7200 DPI USB","price":129.9,"pictures":[{"source":"https://example.com/product-front.jpg"}],"attributes":[{"id":"BRAND","value_name":"Logitech"}]}'
+                ></textarea>
+              </label>
+              <label class="fieldSpan2">
+                <span>Shopee Category Attributes JSON</span>
+                <textarea
+                  name="shopee_category_attributes"
+                  placeholder='[{"attribute_id":101,"name":"Material principal","allow_free_text":true},{"attribute_id":102,"name":"Gênero","allowed_values":["unisex","female","male"]}]'
+                ></textarea>
+              </label>
+              <label class="fieldSpan2">
+                <span>Description Plain Text</span>
+                <textarea
+                  name="description_plain_text"
+                  placeholder="Optional. This is posted after the item is created."
+                ></textarea>
+              </label>
+              <label class="fieldSpan2">
+                <span>Agent Notes</span>
+                <textarea
+                  name="notes"
+                  placeholder="Optional. Add product details, target angle, or claims that are safe to use."
+                ></textarea>
+              </label>
+            </form>
+
+            <div class="actionBar">
+              <button type="button" class="secondaryButton" data-action="marketplace-draft-idea">
+                Draft Generic Idea
+              </button>
+              <button type="button" class="secondaryButton" data-action="marketplace-import-source">
+                Copy URL To Draft
+              </button>
+              <button type="button" class="secondaryButton" data-action="marketplace-load-category-attributes">
+                Load Shopee Category Attributes
+              </button>
+              <button type="button" class="secondaryButton" data-action="marketplace-draft-listing">
+                Draft With Agent
+              </button>
+              <button type="button" class="secondaryButton" data-action="marketplace-validate-listing">
+                Validate Listing Payload
+              </button>
+              <button type="button" class="secondaryButton" data-action="marketplace-publish-listing">
+                Publish Current Payload
+              </button>
+              <button type="button" class="primaryButton" data-action="marketplace-create-listing">
+                Save Listing To Target Marketplace
+              </button>
+            </div>
+            <div class="captureStatusRow">
+              <div
+                class="captureStatusBadge captureStatusWarn"
+                id="marketplaceDraftRefinementStatus"
+              >
+                IDLE
+              </div>
+              <div class="captureStatusDetail" id="marketplaceDraftRefinementDetail">
+                Draft endpoint trace is idle.
+              </div>
+            </div>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Seller Sync</div>
+                <h2>Sync and evaluate many listings at once</h2>
+              </div>
+              <div class="panelHint">Useful for weekly operations and portfolio review.</div>
+            </div>
+
+            <form id="sellerSyncForm" class="formGrid">
+              <label>
+                <span>Marketplace</span>
+                <input name="marketplace" value="mercadolivre" />
+              </label>
+              <label>
+                <span>Seller ID</span>
+                <input name="seller_id" placeholder="demo-seller" />
+              </label>
+              <label>
+                <span>Default Cost</span>
+                <input name="cost" type="number" step="0.01" placeholder="70" />
+              </label>
+              <label>
+                <span>Limit</span>
+                <input name="limit" type="number" step="1" value="10" />
+              </label>
+              <label>
+                <span>Views Last 7d</span>
+                <input name="views_last_7d" type="number" step="1" value="0" />
+              </label>
+              <label>
+                <span>Sales Last 30d</span>
+                <input name="sales_last_30d" type="number" step="1" value="0" />
+              </label>
+              <label>
+                <span>Conversion Rate</span>
+                <input name="conversion_rate" type="number" step="0.001" value="0" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Business Goal</span>
+                <input name="business_goal" value="maximize_profit_and_engagement" />
+              </label>
+              <label class="fieldSpan2">
+                <span>Competitor Prices</span>
+                <textarea name="competitor_prices" placeholder="189.9&#10;194.9"></textarea>
+              </label>
+            </form>
+
+            <div class="actionBar">
+              <button type="button" class="primaryButton" data-action="seller-sync">
+                Run Seller Sync
+              </button>
+            </div>
+          </section>
+
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">GTIN Scanner</div>
+                <h2>Find listings that may publish without GTIN</h2>
+              </div>
+              <div class="panelHint">
+                Use seller scan for a batch review or paste source URLs and listing IDs. Source URLs can be direct product pages or collection pages with many products; the scanner will try to expand collection pages into product links, predict the Mercado Livre category per product when needed, and then check GTIN risk. Large scans now run as background jobs so the admin stays responsive.
+              </div>
+            </div>
+
+            <form id="gtinScanForm" class="formGrid">
+              <label>
+                <span>Target Marketplace</span>
+                <input name="marketplace" value="mercadolivre" />
+              </label>
+              <label>
+                <span>Seller ID</span>
+                <input name="seller_id" placeholder="Optional. Leave blank for the connected account." />
+              </label>
+              <label>
+                <span>Limit</span>
+                <input name="limit" type="number" step="1" value="20" />
+              </label>
+              <label>
+                <span>Target Category ID</span>
+                <input name="category_id" placeholder="Optional. If blank, the scanner will try to predict the Mercado Livre category per product." />
+              </label>
+              <label class="fieldSpan2">
+                <span>Source Product URLs</span>
+                <textarea
+                  name="source_urls"
+                  placeholder="Optional. Paste one source URL per line. Direct product URLs work best, but collection pages can also be expanded when product links are visible, even when they mix products from different categories. Example:&#10;https://pt.aliexpress.com/item/1005007106647577.html&#10;https://pt.aliexpress.com/w/wholesale-earbuds.html"
+                ></textarea>
+              </label>
+              <label class="fieldSpan2">
+                <span>Mercado Livre Listing IDs</span>
+                <textarea
+                  name="listing_ids"
+                  placeholder="Optional. Paste one listing ID per line, for example:&#10;MLB123456789&#10;MLB987654321"
+                ></textarea>
+              </label>
+            </form>
+
+            <div class="capturePanel">
+              <div class="capturePanelHeader">
+                <div>
+                  <div class="panelEyebrow">Browser Capture</div>
+                  <h3>Capture visible products from AliExpress, Shopee, and similar pages</h3>
+                </div>
+                <div class="panelHint">
+                  Install the bookmarklet once. Then open a marketplace page in your browser, run the bookmarklet, and let the admin receive the visible product URLs and titles without scraping the heavy list page on the server.
+                </div>
+              </div>
+              <div class="actionBar captureActionBar">
+                <a id="captureBookmarkletLink" class="secondaryButton" href="#">
+                  Drag Capture Bookmarklet
+                </a>
+                <button type="button" class="secondaryButton" id="copyCaptureBookmarkletButton">
+                  Copy Bookmarklet
+                </button>
+                <button type="button" class="ghostButton" id="clearCapturedProductsButton">
+                  Clear Browser Capture
+                </button>
+              </div>
+              <div class="captureStatusRow">
+                <span class="captureStatusBadge captureStatusWarn" id="captureListenerStatus">
+                  Listener Loading
+                </span>
+                <span class="captureStatusDetail" id="captureListenerDetail">
+                  This admin tab is still initializing the bookmarklet listener.
+                </span>
+              </div>
+              <div class="captureMeta" id="captureMeta">
+                No browser capture loaded yet. The GTIN scanner will still accept pasted URLs normally.
+              </div>
+              <div class="capturePreview" id="capturePreview" hidden></div>
+            </div>
+
+            <div class="actionBar">
+              <button type="button" class="primaryButton" data-action="gtin-scan">
+                Scan GTIN Risk
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section class="adminPage" data-page="agents" id="agents">
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Agents</div>
+                <h2>Create, save, edit, and activate persistent operator profiles</h2>
+              </div>
+              <div class="panelHint">
+                Profiles live in the backend database so the admin can keep named operating styles.
+              </div>
+            </div>
+
+            <div class="agentManager">
+              <div class="agentShelf">
+                <div class="agentToolbar">
+                  <button type="button" class="secondaryButton" id="newAgentButton">New Agent</button>
+                  <button type="button" class="ghostButton" id="refreshAgentsButton">Refresh</button>
+                </div>
+                <div class="agentMeta" id="agentProfileMeta">Loading agent profiles...</div>
+                <div class="agentTableWrap" aria-live="polite">
+                  <table class="agentTable">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Active Scopes</th>
+                        <th>Mode</th>
+                        <th>Goal</th>
+                        <th>Tone</th>
+                        <th>Updated</th>
+                      </tr>
+                    </thead>
+                    <tbody id="agentList"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="agentEditor">
+                <form id="agentProfileForm" class="formGrid agentForm">
+                  <input type="hidden" name="agent_id" />
+                  <label class="fieldSpan2">
+                    <span>Name</span>
+                    <input name="name" placeholder="Margin Guardian" />
+                  </label>
+                  <label class="fieldSpan2">
+                    <span>Description</span>
+                    <textarea
+                      name="description"
+                      placeholder="Short note about what this agent should optimize."
+                    ></textarea>
+                  </label>
+                  <label class="fieldSpan2">
+                    <span>System Prompt</span>
+                    <textarea
+                      name="system_prompt"
+                      placeholder="Describe the operator style, guardrails, and decision preferences."
+                    ></textarea>
+                  </label>
+                  <label>
+                    <span>Business Goal</span>
+                    <input name="business_goal" value="maximize_profit_and_engagement" />
+                  </label>
+                  <label>
+                    <span>Tone</span>
+                    <input name="tone" value="helpful" />
+                  </label>
+                  <label>
+                    <span>Policy Mode</span>
+                    <select name="policy_mode">
+                      <option value="observe">observe</option>
+                      <option value="suggest" selected>suggest</option>
+                      <option value="auto">auto</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Min Margin %</span>
+                    <input name="min_margin_percent" type="number" step="0.1" value="10" />
+                  </label>
+                  <label>
+                    <span>Target Position</span>
+                    <input name="target_position" value="competitive" />
+                  </label>
+                  <label>
+                    <span>Max Price Change %</span>
+                    <input
+                      name="max_price_change_percent"
+                      type="number"
+                      step="0.1"
+                      value="8"
+                    />
+                  </label>
+                  <fieldset class="fieldSpan2 agentScopeField">
+                    <legend>Active Scopes</legend>
+                    <div class="agentScopeHint">
+                      Each scope can belong to only one active agent at a time.
+                    </div>
+                    <div class="agentScopeGrid">
+                      <label class="agentScopeOption">
+                        <input name="active_scopes" type="checkbox" value="autonomy" />
+                        <span>Autonomy</span>
+                      </label>
+                      <label class="agentScopeOption">
+                        <input name="active_scopes" type="checkbox" value="pricing" />
+                        <span>Pricing</span>
+                      </label>
+                      <label class="agentScopeOption">
+                        <input name="active_scopes" type="checkbox" value="evaluation" />
+                        <span>Evaluation</span>
+                      </label>
+                      <label class="agentScopeOption">
+                        <input name="active_scopes" type="checkbox" value="buyer_reply" />
+                        <span>Buyer Reply</span>
+                      </label>
+                      <label class="agentScopeOption">
+                        <input name="active_scopes" type="checkbox" value="marketplace_listing" />
+                        <span>Marketplace Listing</span>
+                      </label>
+                      <label class="agentScopeOption">
+                        <input name="active_scopes" type="checkbox" value="seller_sync" />
+                        <span>Seller Sync</span>
+                      </label>
+                    </div>
+                  </fieldset>
+                  <label class="agentToggle">
+                    <input name="enabled" type="checkbox" checked />
+                    <span>Enabled</span>
+                  </label>
+                </form>
+
+                <div class="actionBar">
+                  <button type="button" class="primaryButton" id="saveAgentButton">
+                    Save Agent
+                  </button>
+                  <button type="button" class="secondaryButton" id="applyAgentDefaultsButton">
+                    Apply Defaults
+                  </button>
+                  <button type="button" class="secondaryButton" id="activateAgentButton">
+                    Apply Active Scopes
+                  </button>
+                  <button type="button" class="ghostButton" id="deleteAgentButton">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="adminPage" data-page="snapshots" id="snapshots">
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Records</div>
+                <h2>Listing Snapshots</h2>
+              </div>
+              <div class="panelHint">
+                The latest stored listing snapshots captured by direct and marketplace workflows.
+              </div>
+            </div>
+            <div class="recordToolbar">
+              <div class="recordMeta" id="snapshotsMeta">Loading snapshots...</div>
+              <button type="button" class="ghostButton" id="refreshSnapshotsButton">Refresh</button>
+            </div>
+            <div class="dataTableWrap">
+              <table class="dataTable">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Marketplace</th>
+                    <th>Listing ID</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Cost</th>
+                    <th>Stock</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="snapshotsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="adminPage" data-page="pricing" id="pricing">
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Records</div>
+                <h2>Pricing Decisions</h2>
+              </div>
+              <div class="panelHint">
+                Recommended prices, margin expectations, and confidence from the pricing runs.
+              </div>
+            </div>
+            <div class="recordToolbar">
+              <div class="recordMeta" id="pricingMeta">Loading pricing decisions...</div>
+              <button type="button" class="ghostButton" id="refreshPricingButton">Refresh</button>
+            </div>
+            <div class="dataTableWrap">
+              <table class="dataTable">
+                <thead>
+                  <tr>
+                    <th>Listing</th>
+                    <th>Marketplace</th>
+                    <th>Recommended</th>
+                    <th>Expected Margin</th>
+                    <th>Confidence</th>
+                    <th>Position</th>
+                    <th>Source</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="pricingTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="adminPage" data-page="evaluations" id="evaluations">
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Records</div>
+                <h2>Listing Evaluations</h2>
+              </div>
+              <div class="panelHint">
+                Strategy summaries generated by the agent for stored listings.
+              </div>
+            </div>
+            <div class="recordToolbar">
+              <div class="recordMeta" id="evaluationsMeta">Loading evaluations...</div>
+              <button type="button" class="ghostButton" id="refreshEvaluationsButton">Refresh</button>
+            </div>
+            <div class="dataTableWrap">
+              <table class="dataTable">
+                <thead>
+                  <tr>
+                    <th>Listing</th>
+                    <th>Marketplace</th>
+                    <th>Goal</th>
+                    <th>Summary</th>
+                    <th>Pricing Source</th>
+                    <th>Source</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="evaluationsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="adminPage" data-page="buyer-replies" id="buyer-replies">
+          <section class="panelCard">
+            <div class="panelHeader">
+              <div>
+                <div class="panelEyebrow">Records</div>
+                <h2>Buyer Replies</h2>
+              </div>
+              <div class="panelHint">
+                Logged buyer questions and generated replies for past runs.
+              </div>
+            </div>
+            <div class="recordToolbar">
+              <div class="recordMeta" id="buyerRepliesMeta">Loading buyer replies...</div>
+              <button type="button" class="ghostButton" id="refreshBuyerRepliesButton">Refresh</button>
+            </div>
+            <div class="dataTableWrap">
+              <table class="dataTable">
+                <thead>
+                  <tr>
+                    <th>Listing</th>
+                    <th>Marketplace</th>
+                    <th>Question</th>
+                    <th>Tone</th>
+                    <th>Reply</th>
+                    <th>Source</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="buyerRepliesTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="adminPage" data-page="results" id="results">
+          <aside class="resultPanel pageResultPanel">
+            <div class="resultHeader">
+              <div>
+                <div class="panelEyebrow">Results</div>
+                <h2>Result Review</h2>
+              </div>
+              <div class="resultHeaderActions">
+                <button type="button" class="ghostButton" id="toggleJsonButton">Show JSON</button>
+                <button type="button" class="ghostButton" id="copyResponseButton">Copy JSON</button>
+                <button type="button" class="ghostButton" id="clearResponseButton">Clear</button>
+              </div>
+            </div>
+            <div class="resultMeta" id="resultMeta">
+              Use a form action to call the backend. Responses appear here.
+            </div>
+            <div class="resultSummary" id="resultSummary">
+              <section class="resultSection">
+                <h3 class="resultSectionTitle">No response yet</h3>
+                <div class="resultText">
+                  Run a form action and this page will show a treated summary first. Raw JSON stays
+                  available only when you choose to open it.
+                </div>
+              </section>
+            </div>
+            <pre class="resultConsole" id="resultConsole" hidden>No response yet.</pre>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="/admin/static/app.js" defer></script>
+  </body>
+</html>

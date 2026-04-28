@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 
-from first_agent.reference_library import GameReference
+from legacy_games.reference_library import GameReference
 
 GENERIC_IDEA_TOKENS = {
     "a",

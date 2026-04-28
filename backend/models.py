@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, Float, Integer, String, Text, func
+from sqlalchemy import Boolean, DateTime, Float, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.types import JSON
@@ -86,3 +86,21 @@ class BuyerQuestionLog(Base, TimestampMixin):
     reply: Mapped[str] = mapped_column(Text, nullable=False)
     follow_up_actions: Mapped[list[str]] = mapped_column(json_type(), nullable=False, default=list)
     source: Mapped[str] = mapped_column(String(50), nullable=False)
+
+
+class AgentProfile(Base, TimestampMixin):
+    __tablename__ = "agent_profiles"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    name: Mapped[str] = mapped_column(String(120), nullable=False, unique=True, index=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    system_prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    business_goal: Mapped[str] = mapped_column(String(120), nullable=False)
+    tone: Mapped[str] = mapped_column(String(50), nullable=False)
+    policy_mode: Mapped[str] = mapped_column(String(20), nullable=False)
+    min_margin_percent: Mapped[float] = mapped_column(Float, nullable=False, default=10.0)
+    target_position: Mapped[str] = mapped_column(String(50), nullable=False)
+    max_price_change_percent: Mapped[float] = mapped_column(Float, nullable=False, default=8.0)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+    active_scopes: Mapped[list[str]] = mapped_column(json_type(), nullable=False, default=list)

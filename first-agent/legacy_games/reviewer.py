@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import re
 
-from first_agent.game_generator import GeneratedGame
+from legacy_games.game_generator import GeneratedGame
 
 GENERIC_IDEA_TOKENS = {
     "game",

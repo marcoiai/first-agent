@@ -38,6 +38,7 @@ def parse_args() -> argparse.Namespace:
         "--business-goal",
         default="maximize_profit_and_engagement",
     )
+    parser.add_argument("--no-db", action="store_true", help="Skip persistence and run without a database session.")
     return parser.parse_args()
 
 
@@ -71,11 +72,12 @@ async def main() -> None:
         listing=listing,
         business_goal=args.business_goal,
     )
-    session = SessionLocal()
+    session = None if args.no_db else SessionLocal()
     try:
         result = await OperatorService().evaluate_direct_listing(payload, session)
     finally:
-        session.close()
+        if session is not None:
+            session.close()
 
     print(json.dumps(result.model_dump(), ensure_ascii=False, indent=2))
 

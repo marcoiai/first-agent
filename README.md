@@ -5,7 +5,36 @@ Baseline workspace for a profit-and-engagement optimization agent:
 - FastAPI backend for listing decisions and buyer replies
 - Rust pricing worker for deterministic pricing recommendations
 - Postgres-ready config hooks
-- OpenAI integration with safe fallbacks when credentials are missing
+- OpenAI-compatible LLM integration with safe fallbacks when credentials are missing
+
+## LLM options
+
+You can use either the OpenAI API or a compatible local service such as Ollama.
+
+OpenAI:
+
+```env
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-4.1-mini
+```
+
+Ollama local:
+
+```env
+OPENAI_BASE_URL=http://127.0.0.1:11434/v1
+OPENAI_MODEL=llama3.2
+```
+
+For Ollama, this app will automatically use a dummy API key when `OPENAI_BASE_URL` is set.
+
+Gemini via OpenAI-compatible endpoint:
+
+```env
+OPENAI_API_KEY=your_gemini_api_key
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+OPENAI_MODEL=gemini-2.5-flash
+OPENAI_API_STYLE=chat_completions
+```
 
 ## Run the backend
 
@@ -13,6 +42,41 @@ Baseline workspace for a profit-and-engagement optimization agent:
 cd backend
 python3 -m uvicorn app:app --reload
 ```
+
+Or from the repo root:
+
+```bash
+./run_admin.sh
+```
+
+Run in background and manage process state:
+
+```bash
+./start_admin_bg.sh
+./status_admin.sh
+./stop_admin.sh
+```
+
+That launcher uses `backend/venv` automatically and defaults to `http://127.0.0.1:8010/admin`.
+
+## Web admin
+
+After starting the backend, open:
+
+```text
+http://127.0.0.1:8010/admin
+```
+
+The built-in web admin lets you:
+
+- create, edit, activate, and delete persistent agent profiles
+- run the unified autonomous ops workflow
+- check backend health
+- run pricing recommendations
+- evaluate manual listings
+- evaluate marketplace listings
+- run seller sync
+- draft buyer replies
 
 ## Run database migrations
 
@@ -30,16 +94,30 @@ cargo build
 
 ## Main API routes
 
+- `GET /agents`
+- `POST /agents`
+- `PATCH /agents/{profile_id}`
+- `POST /agents/{profile_id}/activate`
+- `DELETE /agents/{profile_id}`
 - `GET /auth/mercadolivre/url`
+- `GET /auth/mercadolivre/connect`
+- `GET /auth/mercadolivre/status`
 - `GET /auth/mercadolivre/callback`
 - `GET /health`
 - `GET /webhooks/mercadolivre`
+- `POST /catalog/validate-marketplace-listing`
+- `POST /catalog/publish-marketplace-listing`
 - `POST /agent/evaluate-listing`
+- `POST /autonomy/run`
 - `POST /operations/evaluate-direct-listing`
 - `POST /operations/evaluate-marketplace-listing`
 - `POST /operations/sync-seller-listings`
 - `POST /pricing/recommendation`
 - `POST /questions/reply`
+- `GET /records/snapshots`
+- `GET /records/pricing-decisions`
+- `GET /records/evaluations`
+- `GET /records/buyer-question-logs`
 - `POST /webhooks/mercadolivre`
 
 ## Persistence
@@ -60,16 +138,59 @@ Set these in `backend/.env`:
 ```env
 MERCADOLIVRE_APP_ID=your_app_id
 MERCADOLIVRE_CLIENT_SECRET=your_client_secret
-MERCADOLIVRE_REDIRECT_URI=http://127.0.0.1:8000/auth/mercadolivre/callback
+MERCADOLIVRE_REDIRECT_URI=https://YOUR_PUBLIC_DOMAIN/auth/mercadolivre/callback
 ```
+
+The redirect URI must match the Mercado Livre app settings exactly. If you use `ngrok`, point the tunnel to the same local port used by the backend, which defaults to `8010`.
 
 Start the backend and open:
 
 ```text
-http://127.0.0.1:8000/auth/mercadolivre/url
+http://127.0.0.1:8010/auth/mercadolivre/url
 ```
 
 That route returns the Mercado Livre authorization URL. After you authorize the app, the callback route exchanges the `code` for tokens and returns them as JSON.
+
+## Publish a Mercado Livre listing
+
+Once OAuth is connected, you can validate a raw item payload before publishing:
+
+```bash
+curl -X POST http://127.0.0.1:8010/catalog/validate-marketplace-listing \
+  -H "Content-Type: application/json" \
+  -d '{
+    "marketplace": "mercadolivre",
+    "item": {
+      "title": "Mouse Gamer RGB 7200 DPI USB",
+      "category_id": "MLB1714",
+      "price": 129.9,
+      "currency_id": "BRL",
+      "available_quantity": 10,
+      "buying_mode": "buy_it_now",
+      "listing_type_id": "gold_special",
+      "condition": "new",
+      "pictures": [
+        { "source": "https://example.com/mouse-front.jpg" }
+      ],
+      "attributes": [
+        { "id": "BRAND", "value_name": "Logitech" }
+      ]
+    }
+  }'
+```
+
+To publish the listing, send the same payload to `POST /catalog/publish-marketplace-listing`. If you want to add description text after publish, include `description_plain_text` in the request body.
+
+You can also publish from the CLI with a raw item JSON file:
+
+```bash
+cd backend
+./venv/bin/python run_publish_marketplace_listing.py \
+  --item-file ./item.json \
+  --description-file ./description.txt
+```
+
+Use `--validate-only` to stop after Mercado Livre preflight validation.
 
 ## Mercado Livre notifications
 

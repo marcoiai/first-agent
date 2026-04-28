@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from config import get_settings
 from repositories import ListingRepository
 from schemas import BuyerQuestionRequest, BuyerQuestionResponse
-from services.openai_service import get_openai_client
+from services.openai_service import generate_text, get_openai_client
 
 
 class QuestionService:
@@ -29,9 +29,8 @@ class QuestionService:
 
         prompt = self.prompt_path.read_text(encoding="utf-8")
         settings = get_settings()
-        response = await client.responses.create(
-            model=settings.openai_model,
-            input=[
+        text = await generate_text(
+            [
                 {"role": "system", "content": prompt},
                 {
                     "role": "user",
@@ -42,9 +41,10 @@ class QuestionService:
                     ),
                 },
             ],
+            model=settings.openai_model,
         )
         result = BuyerQuestionResponse(
-            reply=response.output_text.strip(),
+            reply=text.strip(),
             follow_up_actions=[
                 "Log recurring buyer objections to improve listing copy.",
             ],

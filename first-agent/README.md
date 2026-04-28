@@ -1,6 +1,18 @@
-# First Agent
+# Market Agent
 
-AI game generator starter focused on generating new mini-games for the `entert2` Vue 2 + Vuetify system.
+`market-agent` is now focused on operating an online store, not generating games.
+
+The pre-marketplace game-generation stack has been archived under
+`first-agent/legacy_games/` so the active `market_agent` package stays focused on
+marketplace workflows.
+
+It helps with:
+
+- pricing decisions
+- listing and catalog quality
+- buyer support workflows
+- seller operations and sync priorities
+- growth experiments with margin discipline
 
 ## Setup
 
@@ -21,108 +33,186 @@ chmod +x run.sh
 ./run.sh --auto
 ```
 
-The script uses `.venv/bin/python` automatically and forwards any arguments to `first_agent.main`.
+The script uses `.venv/bin/python` automatically and forwards any arguments to `market_agent.main`.
 
-Common examples with the shortcut script:
+There is also a Windows launcher set in the same folder:
+
+- `run.bat`
+- `menu.bat`
+- `price-research.bat`
+- `record-product-example.bat`
+- `record-marketplace-product-fake.bat`
+- `execute-direct-example.bat`
+- `reply-buyer-example.bat`
+
+## Common Examples
+
+Generate an operational brief from a concrete store problem:
 
 ```bash
 cd /Users/auser/Projects/ml-agent/first-agent
-./run.sh "temple relic expedition with risky paths and fading energy"
-./run.sh --auto
-./run.sh --auto --category showtime
-./run.sh --suggest
-./run.sh --suggest --family platform-hub
-./run.sh --write-last
+./run.sh "recover margin on a listing with good traffic but weak conversion"
+./run.sh "reduce repeated buyer questions on a marketplace product"
+./run.sh "prioritize which seller listings need attention first this week"
 ```
 
-Important:
+Auto mode:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --auto
+./run.sh --auto --category pricing
+./run.sh --auto --category support
+```
+
+Autonomous mode:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --auto-execute --no-db \
+  --marketplace manual \
+  --title "Mouse Gamer USB" \
+  --listing-category "perifericos" \
+  --price 129.9 \
+  --cost 70 \
+  --available-stock 12 \
+  "recover margin on a listing with good traffic but weak conversion"
+```
+
+When enough inputs are present, the agent will choose the recommended workflow and run it.
+If something is missing, it will stop with the missing fields and example commands.
+
+Suggestions by family:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --menu
+./run.sh --suggest
+./run.sh --suggest --family pricing
+./run.sh --suggest --family price-research
+./run.sh --suggest --family catalog
+./run.sh --suggest --family support
+./run.sh --suggest --family operations
+./run.sh --suggest --family growth
+```
+
+Review the last brief and teach the agent what worked:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --show-last
+./run.sh --approve-last
+./run.sh --reject-last
+```
+
+The numbered menu currently is:
+
+- `1` = `pesquisar preco`
+- `2` = `definir estrategia de preco`
+- `3` = `melhorar catalogo do anuncio`
+- `4` = `responder comprador`
+- `5` = `operar a loja`
+- `6` = `crescer receita`
+
+## Execute Real Backend Flows
+
+The CLI can now execute the backend workflows directly.
+
+Direct listing evaluation without persistence:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --execute-direct --no-db \
+  --marketplace manual \
+  --title "Mouse Gamer USB" \
+  --listing-category "perifericos" \
+  --price 129.9 \
+  --cost 70 \
+  --available-stock 12 \
+  --competitor-price 119.9 \
+  --competitor-price 124.9 \
+  --views-last-7d 180 \
+  --sales-last-30d 6 \
+  --conversion-rate 0.033 \
+  --attribute brand=LogiTech \
+  --attribute color=black
+```
+
+Record a product in the backend catalog:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --record-product \
+  --marketplace manual \
+  --listing-id SKU-1001 \
+  --title "Mouse Gamer USB" \
+  --listing-category "perifericos" \
+  --price 129.9 \
+  --cost 70 \
+  --available-stock 12 \
+  --competitor-price 119.9 \
+  --competitor-price 124.9 \
+  --attribute brand=LogiTech \
+  --attribute color=black
+```
+
+Record a product through an adapter:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --record-marketplace-product \
+  --marketplace fake \
+  --listing-id DEMO-001 \
+  --cost 70 \
+  --competitor-price 119.9 \
+  --competitor-price 124.9
+```
+
+Marketplace listing evaluation:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --execute-marketplace \
+  --marketplace mercadolivre \
+  --listing-id MLB123456 \
+  --cost 70
+```
+
+Seller sync:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --execute-sync \
+  --marketplace mercadolivre \
+  --seller-id YOUR_SELLER_ID \
+  --cost 70 \
+  --limit 10
+```
+
+Buyer question reply:
+
+```bash
+cd /Users/auser/Projects/ml-agent/first-agent
+./run.sh --reply-buyer --no-db \
+  --marketplace manual \
+  --title "Mouse Gamer USB" \
+  --listing-category "perifericos" \
+  --price 129.9 \
+  --cost 70 \
+  --available-stock 12 \
+  --buyer-question "Esse mouse funciona em notebook?" \
+  --tone helpful
+```
+
+## Important
 
 - use `./run.sh`, not `/run.sh`
 - run it from `/Users/auser/Projects/ml-agent/first-agent`
-- pass the game idea as the final positional argument when generating a specific game
+- pass the operational goal as the final positional argument when not using `--auto`
+- `--write` and `--write-last` were intentionally removed in this branch
+- use `--no-db` when you want execution without persisting logs in the backend database
 
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main "reaction game with colored targets"
-```
-
-Write directly into `entert2`:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main "memory game with hidden symbols" --write
-```
-
-Autonomous idea generation:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main --auto
-```
-
-Autonomous idea generation plus direct write:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main --auto --write
-```
-
-Category-guided autonomous generation:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main --auto --write --category training
-```
-
-Available categories:
-
-- `training`
-- `event`
-- `showtime`
-- `presentation`
-
-`--auto` now prefers more intentional ideas by category and engine, trying to rotate through underrepresented experience types instead of blindly combining vague phrases.
-
-You can also teach the agent what worked:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main --approve-last
-```
-
-or mark the last generation as weak:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main --reject-last
-```
-
-That feedback is stored locally and used to bias future `--auto` generations toward engines you approved more often.
-
-To inspect the stored summary for the latest generation:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-python -m first_agent.main --show-last
-```
-
-To publish the latest stored generation into `entert2`:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-./run.sh --write-last
-```
-
-To browse ready-made prompt families before generating:
-
-```bash
-cd /Users/auser/Projects/ml-agent/first-agent
-./run.sh --suggest
-./run.sh --suggest --family event-platform
-./run.sh --suggest --family platform-hub
-./run.sh --suggest --family vertical-platform-hub
-./run.sh --suggest --family assessment
-```
+This branch is no longer responsible for writing generated components into `entert2`.
 
 ## Environment
 
@@ -131,58 +221,44 @@ Create a `.env` file if needed:
 ```env
 OPENAI_API_KEY=your_key_here
 OPENAI_MODEL=gpt-4.1-mini
-AGENT_NAME=First Agent
-ENTERT2_PATH=/Users/auser/Downloads/entert2
+AGENT_NAME=Market Agent
+WORKSPACE_ROOT=/Users/auser/Projects/ml-agent
 ```
 
-The agent also stores lightweight local memory files:
+The agent stores lightweight local memory files:
 
-- `.first_agent_feedback.json`
-- `.first_agent_last_generation.json`
+- `.market_agent_feedback.json`
+- `.market_agent_last_run.json`
 
 ## Behavior
 
 Without `OPENAI_API_KEY`, the agent still works in fallback mode:
 
-- builds a game name and component key
-- can invent a game idea with `--auto`
-- can invent by platform category with `--auto --category ...`
-- generates a starter component scaffold
-- generates a screen wrapper
-- generates integration snippets for `entert2`
+- infers the operational family from the goal
+- creates a concise action brief
+- recommends a primary execution mode, required inputs, and an example `./run.sh` command
+- recommends backend API flows to use next
+- stores the latest run locally
 
-With `OPENAI_API_KEY`, it uses the model to produce a more intelligent action plan.
+With `OPENAI_API_KEY`, it uses the model to produce a stronger marketplace-operations brief while keeping the same flow categories.
 
-The agent also reads existing `entert2` game components and uses the closest matches as references during generation. Today it especially benefits from strong examples like `TreasureDoors` and `ReactionRush`.
-It now also has a stronger `adventure` presentation layer and a dedicated `physics`/`skill-shot` direction inspired by references such as `Catapult`.
-It now also runs a local self-review pass before returning or writing code, checking things like instructions, visible primary action, objective, loss condition, and common Vue template issues.
-This review now also produces a simple quality scorecard with:
+## Operational Families
 
-- `clarity`
-- `interactivity`
-- `originality`
-- `visual`
-- `theme_fit`
-- `utility`
+- `pricing`
+- `price-research`
+- `catalog`
+- `support`
+- `operations`
+- `growth`
 
-plus an average score and a recommendation such as `approved`, `good-but-needs-polish`, `weak`, or `regenerate`.
+## Backend Flows
 
-## Direct Write Mode
+The backend already exposes the main workflows this agent points to:
 
-With `--write`, the agent will:
+- `POST /agent/evaluate-listing`
+- `POST /operations/evaluate-direct-listing`
+- `POST /operations/evaluate-marketplace-listing`
+- `POST /operations/sync-seller-listings`
+- `POST /questions/reply`
 
-- create `src/components/GameName.vue`
-- create `src/components/Screens/GameName.vue`
-- patch `src/main.js`
-- patch `src/components/Form/Screen.vue`
-- patch `src/components/Client.vue`
-- report which engine was selected
-- run `generate -> self-review -> refine -> write`
-- report which existing `entert2` games were used as references
-- print the route to open, like `https://127.0.0.1:8081/#/yourcomponentkey`
-
-Generated routes now also support optional event params by default:
-
-- `/#/yourcomponentkey/:id?/:user?/:sessionId?`
-
-And for task/mission/question-oriented games, the agent now prefers hydrating content from the event document when `id` and `user` are present, falling back to local mock data only when needed.
+The CLI agent is now a lightweight decision layer on top of those store-operation workflows.

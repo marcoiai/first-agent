@@ -30,6 +30,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--sales-last-30d", type=int, default=0)
     parser.add_argument("--conversion-rate", type=float, default=0.0)
     parser.add_argument("--business-goal", default="maximize_profit_and_engagement")
+    parser.add_argument("--no-db", action="store_true", help="Skip persistence and run without a database session.")
     return parser.parse_args()
 
 
@@ -46,11 +47,12 @@ async def main() -> None:
         conversion_rate=args.conversion_rate,
         business_goal=args.business_goal,
     )
-    session = SessionLocal()
+    session = None if args.no_db else SessionLocal()
     try:
         result = await OperatorService().sync_seller_listings(payload, session)
     finally:
-        session.close()
+        if session is not None:
+            session.close()
 
     print(json.dumps(result.model_dump(), ensure_ascii=False, indent=2))
 

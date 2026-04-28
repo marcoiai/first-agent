@@ -15,4 +15,4 @@ if [ ! -x "$VENV_PYTHON" ]; then
 fi
 
 cd "$ROOT_DIR"
-exec "$VENV_PYTHON" -m first_agent.main "$@"
+exec "$VENV_PYTHON" -m market_agent.main "$@"

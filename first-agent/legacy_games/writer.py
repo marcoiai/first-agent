@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from first_agent.game_generator import GeneratedGame
+from legacy_games.game_generator import GeneratedGame
 
 GAME_STATS_BAR_CODE = """<template>
   <v-row class="mb-4" dense>
