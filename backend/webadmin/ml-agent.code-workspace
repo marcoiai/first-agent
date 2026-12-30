@@ -1,11 +1,17 @@
 {
 	"folders": [
-		{
-			"path": "../.."
-		},
-		{
-			"path": "../../../always-video"
-		}
-	],
+        {
+            "path": "../.."
+        },
+        {
+            "path": "../../../always-video"
+        },
+        {
+            "path": "../../../first-agent-boilerplate"
+        },
+        {
+            "path": "../../../medicina-valida"
+        }
+    ],
     "settings": {}
 }
